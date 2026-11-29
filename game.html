@@ -1,0 +1,284 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FlapStar - Spider Edition</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="phone-viewport">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- HESAP GİRİŞ / KAYIT EKRANI -->
+        <div id="auth-screen" class="auth-overlay">
+            <div class="auth-card">
+                <div class="auth-badge">FLAPSTAR • SPIDER EDITION</div>
+                <h1 class="auth-title">FLAP<span>STAR</span></h1>
+                <p id="auth-subtitle" class="auth-sub">Hesap aç veya giriş yap; tüm skorların ve görevlerin kaydolsun</p>
+
+                <div class="auth-tabs">
+                    <button type="button" id="mode-login-btn" class="auth-mode-btn active">Giriş Yap</button>
+                    <button type="button" id="mode-register-btn" class="auth-mode-btn">Kayıt Ol</button>
+                </div>
+
+                <form id="auth-form" class="auth-form">
+                    <div class="input-group">
+                        <label for="auth-username">Hesap Adı</label>
+                        <input type="text" id="auth-username" placeholder="örnek: spider_ali" autocomplete="username" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="auth-password">Şifre</label>
+                        <input type="password" id="auth-password" placeholder="En az 4 karakter" autocomplete="current-password" required>
+                    </div>
+                    <p id="auth-error" class="auth-error hidden"></p>
+                    <button type="submit" id="auth-submit-btn" class="btn-play-hero full-width">DEVAM ET</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- OYUN İÇİ ÜST HUD -->
+        <div id="hud" class="hidden">
+            <div class="hud-top-row">
+                <button type="button" id="pause-btn" class="hud-icon-btn" aria-label="Duraklat">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                </button>
+                <div class="hud-center-group">
+                    <div id="score-display">0</div>
+                    <div class="hud-badges-row">
+                        <span id="combo-badge" class="hud-pill hidden">KOMBO x2</span>
+                        <span id="rush-badge" class="hud-pill rush hidden">⚡ HIZ DALGASI</span>
+                        <span id="phase-badge" class="hud-pill phase">☀️ GÜNDÜZ</span>
+                    </div>
+                </div>
+                <div id="coin-badge" class="glass-pill">
+                    <span class="star-icon">★</span>
+                    <span id="hud-coins">0</span>
+                </div>
+            </div>
+            <div id="active-powerups" class="powerup-bars"></div>
+        </div>
+
+        <!-- SEKME 1: OYNA -->
+        <div id="tab-play" class="tab-screen active">
+            <div class="top-bar">
+                <div class="stats-cluster">
+                    <div class="glass-pill">
+                        <span>🏆</span>
+                        <span id="best-score-text">0</span>
+                    </div>
+                    <div class="glass-pill">
+                        <span class="star-icon">★</span>
+                        <span id="total-coins-text">0</span>
+                    </div>
+                </div>
+                <div class="glass-pill user-pill" id="home-user-badge">@hesap</div>
+            </div>
+
+            <div class="hero-header">
+                <div id="home-league-pill" class="league-pill bronze">🥉 BRONZ LİG</div>
+                <h1 class="game-title">FLAP<span>STAR</span></h1>
+            </div>
+
+            <div class="character-stage">
+                <div class="orbit-ring outer"></div>
+                <div class="orbit-ring inner"></div>
+                <div id="selected-skin-ring" class="skin-hero-avatar"></div>
+                <div class="hero-meta">
+                    <span id="selected-skin-name" class="hero-name">Klasik Örümcek</span>
+                    <span id="selected-skin-perk" class="hero-perk-sub"></span>
+                </div>
+            </div>
+
+            <div class="play-cta-wrap">
+                <button type="button" id="play-btn" class="btn-play-hero">
+                    <span class="play-icon-circle">▶</span>
+                    <span>OYUNA BAŞLA</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- SEKME 2: RÜTBE, LİDERLİK & GÖREVLER -->
+        <div id="tab-rank" class="tab-screen hidden">
+            <div class="section-header">
+                <div>
+                    <h2>LİG & GÖREVLER</h2>
+                    <p class="section-sub">Sıralama, günlük ve haftalık görevler</p>
+                </div>
+                <div class="glass-pill">
+                    <span id="lb-count-badge">0 Hesap</span>
+                </div>
+            </div>
+
+            <div class="sub-switcher">
+                <button type="button" id="subtab-lb-btn" class="subtab-btn active">Liderlik</button>
+                <button type="button" id="subtab-quests-btn" class="subtab-btn">Görevler</button>
+            </div>
+
+            <!-- LİDERLİK GÖRÜNÜMÜ -->
+            <div id="rank-lb-panel" class="rank-panel">
+                <div class="league-status-card">
+                    <div class="league-top">
+                        <div>
+                            <span class="mini-label">MEVCUT LİGİN</span>
+                            <div id="rank-league-title" class="rank-league-name">🥉 Bronz Lig</div>
+                        </div>
+                        <div class="right-align">
+                            <span class="mini-label">REKORUN</span>
+                            <div id="rank-best-val" class="rank-best-score">0</div>
+                        </div>
+                    </div>
+                    <div class="league-progress-wrap">
+                        <div class="league-bar-bg">
+                            <div id="league-bar-fill" class="league-bar-fill" style="width: 0%;"></div>
+                        </div>
+                        <span id="league-next-text" class="league-next-hint">Gümüş Lig için 10 skor</span>
+                    </div>
+                </div>
+
+                <div class="leaderboard-box">
+                    <div class="lb-header">
+                        <span>OYUNCU SIRALAMASI</span>
+                        <span class="lb-sync-tag">Canlı</span>
+                    </div>
+                    <div id="leaderboard-list" class="leaderboard-list"></div>
+                </div>
+            </div>
+
+            <!-- GÖREVLER GÖRÜNÜMÜ -->
+            <div id="rank-quests-panel" class="rank-panel hidden">
+                <div class="quests-scroll" id="quests-container"></div>
+            </div>
+        </div>
+
+        <!-- SEKME 3: SPIDER-MAN KARAKTERLERİ -->
+        <div id="tab-skins" class="tab-screen hidden">
+            <div class="section-header">
+                <div>
+                    <h2>SPIDER-VERSE</h2>
+                    <p id="collection-count" class="section-sub">1 / 5 Açıldı</p>
+                </div>
+                <div class="glass-pill">
+                    <span class="star-icon">★</span>
+                    <span id="shop-coins-text">0</span>
+                </div>
+            </div>
+            <div id="skins-grid" class="skins-grid"></div>
+        </div>
+
+        <!-- SEKME 4: PROFİL KARTI & AYARLAR -->
+        <div id="tab-settings" class="tab-screen hidden">
+            <div class="section-header">
+                <div>
+                    <h2>PROFİL & AYARLAR</h2>
+                    <p class="section-sub">İstatistik kartı ve tercihler</p>
+                </div>
+            </div>
+
+            <div class="settings-scroll">
+                <div class="profile-card">
+                    <div class="profile-top">
+                        <div id="profile-avatar" class="profile-avatar"></div>
+                        <div class="profile-identity">
+                            <div id="profile-username" class="profile-name">@hesap</div>
+                            <div id="profile-league-tag" class="profile-tag">🥉 Bronz Lig</div>
+                        </div>
+                        <button type="button" id="logout-btn" class="btn-danger-small">Değiştir</button>
+                    </div>
+                    <div class="profile-stats-grid" id="profile-stats-grid"></div>
+                </div>
+
+                <div class="setting-card">
+                    <div class="setting-info">
+                        <span class="setting-title">Ses Efektleri</span>
+                        <span class="setting-desc">Zıplama, puan ve bonus sesleri</span>
+                    </div>
+                    <label class="ios-switch">
+                        <input type="checkbox" id="toggle-sound" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-card">
+                    <div class="setting-info">
+                        <span class="setting-title">Dokunsal Titreşim</span>
+                        <span class="setting-desc">Mobil cihazlarda Haptic tepki</span>
+                    </div>
+                    <label class="ios-switch">
+                        <input type="checkbox" id="toggle-vibrate" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- iOS 4 SEKMELİ YÜZEN ALT BAR -->
+        <nav id="bottom-tab-bar" class="ios-tab-bar">
+            <div id="tab-indicator" class="tab-active-pill"></div>
+            <button type="button" class="tab-btn active" data-target="tab-play" data-index="0">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+                <span>Oyna</span>
+            </button>
+            <button type="button" class="tab-btn" data-target="tab-rank" data-index="1">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg>
+                <span>Görev/Lig</span>
+            </button>
+            <button type="button" class="tab-btn" data-target="tab-skins" data-index="2">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
+                <span>Spider</span>
+            </button>
+            <button type="button" class="tab-btn" data-target="tab-settings" data-index="3">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+                <span>Profil</span>
+            </button>
+        </nav>
+
+        <!-- PAUSE MODAL -->
+        <div id="pause-modal" class="modal-overlay hidden">
+            <div class="glass-modal-card">
+                <h2>DURAKLATILDI</h2>
+                <p class="modal-sub">Skor: <strong id="pause-score">0</strong></p>
+                <div class="modal-actions">
+                    <button type="button" id="resume-btn" class="btn-play-hero full-width">DEVAM ET</button>
+                    <button type="button" id="pause-home-btn" class="btn-ghost full-width">ANA MENÜYE DÖN</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- GAME OVER MODAL -->
+        <div id="gameover-modal" class="modal-overlay hidden">
+            <div class="glass-modal-card">
+                <div id="new-record-tag" class="record-badge hidden">🏆 YENİ REKOR!</div>
+                <h2>OYUN BİTTİ</h2>
+                <div class="score-board">
+                    <div class="score-box">
+                        <span class="label">SKOR</span>
+                        <span id="final-score" class="value">0</span>
+                    </div>
+                    <div class="score-divider"></div>
+                    <div class="score-box">
+                        <span class="label">EN İYİ</span>
+                        <span id="final-best" class="value highlight">0</span>
+                    </div>
+                </div>
+                <div class="run-summary-line">
+                    <span>Yakın Geçiş: <strong id="final-nearmiss">0</strong></span>
+                    <span>•</span>
+                    <span>En İyi Kombo: <strong id="final-combo">0</strong>x</span>
+                </div>
+                <div class="earned-coins-box">+<span id="earned-coins">0</span> Yıldız Kazanıldı</div>
+                <div class="modal-actions">
+                    <button type="button" id="restart-btn" class="btn-play-hero full-width">TEKRAR OYNA</button>
+                    <button type="button" id="home-btn" class="btn-ghost full-width">MENÜYE DÖN</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="toast-banner" class="toast-banner hidden">
+            <span id="toast-text">Bildirim</span>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>
